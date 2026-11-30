@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOLA. — Tactile reading, reusable</title>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@400;700;900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--o:#D97757}
+body{font-family:'Instrument Sans',system-ui,sans-serif;color:#111;background:#fff}
+body.big{font-size:20px}body.hc{filter:contrast(1.35)}
+.dot{font-family:Doto,monospace;font-weight:900;letter-spacing:.02em}
+.btn{border:1px solid #111;padding:.5rem 1.1rem;border-radius:999px;font-size:14px;background:#fff;transition:.15s}
+.btn:hover{background:#111;color:#fff}.btn:disabled{opacity:.35;pointer-events:none}
+.pri{background:var(--o);border-color:var(--o);color:#fff}.pri:hover{background:#111;border-color:#111}
+.card{border:1px solid #e6e6e6;padding:1.25rem}
+.lbl{font-family:Doto,monospace;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#777}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+canvas.px{image-rendering:pixelated;border:1px solid #111;background:#fff}
+input[type=range]{accent-color:var(--o);width:100%}
+.tab[aria-selected=true]{border-bottom:2px solid var(--o)}
+.pad{width:52px;height:52px;border-radius:999px;padding:0}[aria-pressed=true].btn{background:#111;color:#fff}
+input,select,textarea{border:1px solid #ccc;padding:.5rem .7rem;width:100%;background:#fff}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes fi{from{opacity:0}to{opacity:1}}@keyframes mq{to{transform:translateX(-50%)}}@keyframes spin{to{transform:rotateY(-360deg)}}
+main>section{animation:up .5s ease}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s,transform .8s}.rv.in{opacity:1;transform:none}
+.ph{position:relative;overflow:hidden;background:#f3f3f3 radial-gradient(#d6d6d6 1.2px,transparent 1.5px) 0 0/14px 14px;border:1px solid #e4e4e4;transition:transform .4s,border-color .4s}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:fi .5s}
+.ph .pi{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;font:700 12px Doto,monospace;letter-spacing:.08em;text-transform:uppercase;color:#888;animation:fi .5s}
+.tile:hover .ph,.ph:hover{border-color:var(--o)}.tile:hover .ph{transform:translateY(-4px)}
+.card{transition:transform .3s,border-color .3s}.card:hover{transform:translateY(-3px);border-color:#bbb}
+.mq{display:flex;width:max-content;animation:mq 30s linear infinite;white-space:nowrap}
+.rev{perspective:1400px;height:250px}.ring{position:relative;width:300px;height:220px;margin:0 auto;transform-style:preserve-3d;animation:spin 40s linear infinite}.rev:hover .ring{animation-play-state:paused}
+.rc{position:absolute;inset:0;backface-visibility:hidden;background:#fff;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style></head>
+<body>
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:p-3 focus:bg-white">Skip to content</a>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#111] text-white text-sm px-5 py-3 z-50 max-w-[90vw]" role="status"></div>
+
+<header class="border-b border-neutral-200">
+ <div class="max-w-6xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+  <div class="dot text-4xl leading-none" aria-label="BOLA">BOLA<span style="color:var(--o)">.</span></div>
+  <nav class="flex gap-6 text-sm" role="tablist" aria-label="Main">
+   <button class="tab py-1" role="tab" data-t="home">Home</button><button class="tab py-1" role="tab" data-t="lib">Library</button><button class="tab py-1" role="tab" data-t="cre">Create</button>
+   <button class="tab py-1" role="tab" data-t="sim">Simulator</button>
+   <button class="tab py-1" role="tab" data-t="hlp">Help &amp; Support</button>
+  </nav>
+  <div class="flex items-center gap-3 text-sm"><span id="dot" class="inline-block w-2.5 h-2.5 rounded-full bg-neutral-300"></span><span id="cs" role="status">BOLA not connected</span><button id="cb" class="btn">Connect BOLA</button></div>
+ </div>
+</header>
+
+<main id="main" class="max-w-6xl mx-auto px-6 py-12">
+
+<section id="home">
+ <div id="hero" class="relative overflow-hidden px-4 md:px-10 py-16 md:py-24"><canvas id="hp" class="absolute inset-0 w-full h-full" aria-hidden="true"></canvas><div class="relative z-10">
+ <p class="lbl mt-6">Tactile literacy &amp; learning</p>
+ <h1 class="dot text-7xl md:text-9xl leading-none mt-3">BOLA<span style="color:var(--o)">.</span></h1>
+ <p class="text-3xl md:text-4xl font-medium tracking-tight mt-8 max-w-3xl">Putting a library of shapes, diagrams and books into every blind child’s hands.</p>
+ <p class="mt-5 max-w-2xl text-neutral-700">BOLA. is a low-cost, reusable tactile reading and learning device for blind and visually impaired people. One surface raises any page as touch: text as Braille, images as clean outlines, each with an audio description.</p></div></div>
+ <div class="flex flex-wrap gap-3 mt-8"><button class="btn pri" onclick="show('lib')">Open the library</button><button class="btn" onclick="show('sim')">Try the simulator</button></div>
+ <div class="overflow-hidden border-y border-neutral-200 mt-14 py-4"><div class="mq dot text-3xl"><span>TOUCH EVERY STORY &nbsp;·&nbsp; ONE REUSABLE SURFACE &nbsp;·&nbsp; INFINITE TACTILE BOOKS &nbsp;·&nbsp;&nbsp;</span><span>TOUCH EVERY STORY &nbsp;·&nbsp; ONE REUSABLE SURFACE &nbsp;·&nbsp; INFINITE TACTILE BOOKS &nbsp;·&nbsp;&nbsp;</span></div></div>
+
+ <div class="mt-24 max-w-4xl rv"><p class="lbl">Our story</p><p class="text-3xl md:text-5xl font-medium tracking-tight mt-4 leading-tight">“Imagine learning geometry without ever feeling a triangle. Millions of blind students study from memory because books cannot change shape.”</p><p class="text-sm text-neutral-500 mt-4">Inspired by field research alongside IIT Delhi’s assistive technology initiative.</p></div>
+
+ <div class="mt-24"><p class="lbl rv">The problem</p><h2 class="text-3xl md:text-4xl font-medium tracking-tight mt-3 rv max-w-2xl">Locked out of visual education.</h2>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-8">
+   <div class="card rv"><p class="dot text-5xl"><span data-n="35" data-s=" M" class="rv">35 M</span></p><p class="text-sm text-neutral-600 mt-3">Visually impaired Indians excluded from dynamic diagrams, STEM textbooks and tactile reading.</p></div>
+   <div class="card rv"><p class="dot text-5xl"><span data-n="4.95" data-d="2" data-s=" M" class="rv">4.95 M</span></p><p class="text-sm text-neutral-600 mt-3">Blind citizens in India needing tactile literacy tools.</p></div>
+   <div class="card rv"><p class="dot text-5xl"><span data-n="73" data-s="%" class="rv">73%</span></p><p class="text-sm text-neutral-600 mt-3">Rural concentration, lacking specialised embossed books.</p></div>
+   <div class="card rv"><p class="dot text-5xl"><span data-n="1" data-s=" mould" class="rv">1 mould</span></p><p class="text-sm text-neutral-600 mt-3">Required for every single static page in current tactile printing.</p></div>
+  </div></div>
+
+ <div class="mt-24"><p class="lbl rv">Why embossed books fail to scale</p>
+  <div class="grid md:grid-cols-3 gap-5 mt-6">
+   <div class="card rv"><p class="font-medium">High-GSM paper cost</p><p class="text-sm text-neutral-600 mt-2">Thick specialty sheets are required to hold raised shapes.</p></div>
+   <div class="card rv"><p class="font-medium">Custom mould bottleneck</p><p class="text-sm text-neutral-600 mt-2">Every new diagram demands a dedicated manufacturing mould.</p></div>
+   <div class="card rv"><p class="font-medium">Zero reusability</p><p class="text-sm text-neutral-600 mt-2">Static pages cannot refresh or scale affordably.</p></div></div></div>
+
+ <div class="mt-24 rv"><p class="lbl">Our solution</p><h2 class="text-3xl md:text-5xl font-medium tracking-tight mt-3 max-w-3xl">One reusable surface. Infinite tactile books.</h2><p class="mt-4 max-w-2xl text-neutral-600">BOLA. transforms digital text and geometry into instant physical touch through electromagnet-actuated digits.</p></div>
+<!--
+ <p class="lbl rv">Four mechanisms explored. One clear winner.</p>
+  <div class="overflow-x-auto mt-6 rv"><table class="w-full text-sm text-left"><thead class="lbl"><tr><th class="py-3 pr-4">Mechanism</th><th class="pr-4">Form factor</th><th class="pr-4">Key limitation</th><th>Verdict</th></tr></thead><tbody>
+   <tr class="border-t"><td class="py-3 pr-4">Individual micro-motors</td><td class="pr-4">Heavy &amp; bulky</td><td class="pr-4">One motor per pin inflates cost</td><td>Rejected</td></tr>
+   <tr class="border-t"><td class="py-3 pr-4">EM repulsion array</td><td class="pr-4">Medium</td><td class="pr-4">Cross-board eddy current interference</td><td>Rejected</td></tr>
+   <tr class="border-t"><td class="py-3 pr-4">3-state vacuum membrane</td><td class="pr-4">Pneumatic pump</td><td class="pr-4">Pump bulk &amp; pneumatic plumbing</td><td>Superseded</td></tr>
+   <tr class="border-t" style="color:var(--o)"><td class="py-3 pr-4 font-medium">Electromagnet-enabled digits</td><td class="pr-4">Slim &amp; portable</td><td class="pr-4">Modular swap-in repair</td><td class="font-medium">Selected</td></tr></tbody></table></div>
+  -->
+ <div class="mt-24">
+  <div class="grid md:grid-cols-3 gap-5 mt-8">
+   <div class="card rv"><p class="font-medium">Less bulky</p><p class="text-sm text-neutral-600 mt-2">Eliminates pumps, valves and heavy motor arrays.</p></div>
+   <div class="card rv"><p class="font-medium">Easy repair</p><p class="text-sm text-neutral-600 mt-2">Individual digit modules replace in seconds without full disassembly.</p></div>
+   <div class="card rv"><p class="font-medium">Simple actuation</p><p class="text-sm text-neutral-600 mt-2">Simple coil actuation keeps the design lean and dependable.</p></div></div></div>
+
+ <div class="mt-24"><p class="lbl rv">From digital page to physical touch</p>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-6">
+   <div class="card rv"><p class="dot text-4xl" style="color:var(--o)">01</p><p class="font-medium mt-3">Author</p><p class="text-sm text-neutral-600 mt-1">Design pages from PDFs and images in the studio.</p></div>
+   <div class="card rv"><p class="dot text-4xl" style="color:var(--o)">02</p><p class="font-medium mt-3">Sync</p><p class="text-sm text-neutral-600 mt-1">Download books to your library, export over USB.</p></div>
+   <div class="card rv"><p class="dot text-4xl" style="color:var(--o)">03</p><p class="font-medium mt-3">Actuate</p><p class="text-sm text-neutral-600 mt-1">Electromagnets raise the tactile digits.</p></div>
+   <div class="card rv"><p class="dot text-4xl" style="color:var(--o)">04</p><p class="font-medium mt-3">Customise</p><p class="text-sm text-neutral-600 mt-1">Snap on tinted tactile overlays.</p></div></div></div>
+
+ <!--
+ <div class="mt-24"><p class="lbl rv">Who we are</p><h2 class="text-3xl md:text-4xl font-medium tracking-tight mt-3 rv max-w-2xl">A small team building tactile literacy for every learner.</h2>
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 mt-8"><div class="rv aspect-[4/5] ph" data-ph="team1" data-label="Photo: founders"></div><div class="rv aspect-[4/5] ph" data-ph="team2" data-label="Photo: the team at work"></div><div class="rv aspect-[4/5] ph" data-ph="team3" data-label="Photo: field research, IIT Delhi"></div><div class="rv aspect-[4/5] ph" data-ph="team4" data-label="Photo: students testing BOLA."></div></div>
+  <div class="grid grid-cols-3 gap-5 mt-5"><div class="rv aspect-video ph" data-ph="team5" data-label="Photo: workshop"></div><div class="rv aspect-video ph" data-ph="team6" data-label="Photo: prototyping"></div><div class="rv aspect-video ph" data-ph="team7" data-label="Photo: classroom visit"></div></div></div>
+
+-->
+ 
+ <div class="mt-24"><p class="lbl rv">What you get</p>
+  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-6">
+   <div class="card rv"><p class="font-medium">Instant access</p><p class="text-sm text-neutral-600 mt-2">Thousands of books on one device.</p></div>
+   <div class="card rv"><p class="font-medium">Page-by-page studio</p><p class="text-sm text-neutral-600 mt-2">Anyone can author tactile diagrams, with audio descriptions.</p></div>
+   <div class="card rv"><p class="font-medium">Low-vision tuning</p><p class="text-sm text-neutral-600 mt-2">Yellow or red high-contrast overlays, tuned to each reader.</p></div>
+   <div class="card rv"><p class="font-medium">Modular EM digits</p><p class="text-sm text-neutral-600 mt-2">Field-serviceable, with replaceable modules and textured digit pieces.</p></div>
+   <div class="card rv"><p class="font-medium">Zero recurring paper</p><p class="text-sm text-neutral-600 mt-2">One surface replaces shelves of embossed textbooks.</p></div>
+   <div class="card rv"><p class="font-medium">Built for classrooms</p><p class="text-sm text-neutral-600 mt-2">Tools for schools and NGOs to digitise syllabi.</p></div></div></div>
+
+ <div class="mt-24 rv"><p class="lbl">What is next</p><h2 class="text-3xl md:text-4xl font-medium tracking-tight mt-3 max-w-3xl">Reversing the mechanism for blind gaming.</h2><p class="mt-4 max-w-2xl text-neutral-600">Phase 2: a bidirectional array where digits sense touch and render physics feedback. Reversing the electromagnet sensing detects finger pressure and gestures, unlocking interactive tactile games: accessible strategy, spatial puzzles and arcade play.</p></div>
+
+ <div class="mt-24"><p class="lbl rv">Readers say</p><p class="text-xs text-neutral-500 mt-1">Sample reviews for layout. Replace with real ones.</p>
+  <div class="rev mt-10"><div id="ring" class="ring"></div></div>
+  <form id="ff" class="card mt-10 grid md:grid-cols-[1fr_2fr_auto] gap-3 items-end"><div><label for="fn" class="lbl">Name</label><input id="fn" placeholder="Anonymous"></div><div><label for="ft" class="lbl">Your review</label><input id="ft" required></div><button class="btn pri">Submit</button></form>
+  <p id="fm" class="text-sm mt-3" role="status"></p></div>
+
+ <div class="mt-24 text-xs text-neutral-500 rv"><p class="lbl mb-2">Sources</p><p>35M visually impaired and 4.95M blind in India: National Blindness &amp; Visual Impairment Survey (MoHFW), Government of India / Halma India, 2024. 73% rural share: Ministry of Health &amp; Family Welfare, 2026. Embossed paper and mould constraints: primary field discovery, IIT Delhi Assistive Lab, 2026.</p></div>
+ <div class="mt-24 text-center rv"><h2 class="dot text-5xl md:text-7xl">Touch every story.</h2><div class="flex gap-3 justify-center mt-8"><button class="btn pri" onclick="show('lib')">Open the library</button></div></div>
+</section>
+<section id="lib" class="hidden">
+ <p class="lbl">Tactile reading, reusable</p>
+ <h1 class="text-4xl md:text-5xl font-medium tracking-tight mt-3 max-w-3xl">One device. Every book.</h1>
+ <p class="mt-5 max-w-2xl text-neutral-600">Traditional embossed books need thick, expensive paper and a new physical mould for every design. BOLA. replaces both with a single reusable tactile surface that loads any page as a pixel grid.</p>
+ <div class="flex flex-wrap gap-3 mt-8">
+  <button id="exp" class="btn pri">Export all to BOLA</button>
+  <button id="upb" class="btn">Upload a book <span class="text-xs" style="color:var(--o)">BETA</span></button>
+ </div>
+ <h2 class="lbl mt-14 mb-4">Your library</h2>
+ <div id="grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+</section>
+
+<section id="cre" class="hidden">
+ <p class="lbl">Create</p><h1 class="text-4xl font-medium tracking-tight mt-3">Make a book</h1>
+ <div class="flex gap-3 mt-6" role="group" aria-label="Source">
+  <button class="btn" id="mpdf">PDF to Braille <span class="text-xs" style="color:var(--o)">BETA</span></button><button class="btn" id="mimg">Images to tactile pages</button>
+ </div>
+ <div class="grid lg:grid-cols-[320px_1fr] gap-8 mt-8">
+  <div class="card space-y-5 h-fit">
+   <div id="pbeta" class="hidden text-sm border p-3" style="border-color:var(--o)"><strong>Beta.</strong> PDF to Braille is still in testing. Translation to English is not connected yet, and scanned or image-heavy PDFs may convert poorly. Please review every page.</div>
+   <div><label for="ttl" class="lbl">Book title</label><input id="ttl" placeholder="Untitled book"></div>
+   <div><label for="fi" id="fil" class="lbl">File</label><input id="fi" type="file" accept="application/pdf"></div>
+   <button id="more" class="btn hidden">Add more images</button>
+   <div><span class="lbl">Grid size (columns × rows)</span><div class="flex gap-2 items-center mt-1"><input id="cols" type="number" min="8" max="256" value="100" aria-label="Columns"><span>×</span><input id="rows" type="number" min="8" max="256" value="100" aria-label="Rows"></div></div>
+   <div><label for="thr" class="lbl">Border threshold <span id="tv">30</span></label><input id="thr" type="range" min="5" max="100" value="30"><p class="text-xs text-neutral-500 mt-1">Lower = thicker borders and more detail.</p></div>
+   <label class="flex gap-2 items-center text-sm"><input id="tts" type="checkbox" class="!w-auto" checked> Include audio (TTS)</label>
+   <div id="lim" class="hidden text-sm border p-3" style="border-color:var(--o)">Limit reached: 50 pages max.</div>
+   <p id="st" class="text-sm text-neutral-500" role="status"></p>
+   <button id="addb" class="btn pri w-full">Confirm &amp; add to library</button>
+  </div>
+  <div><div id="pv" class="min-h-[300px] border border-dashed border-neutral-300 p-5 text-neutral-500 text-sm">Preview appears here.</div></div>
+ </div>
+</section>
+
+
+<section id="sim" class="hidden">
+ <p class="lbl">Simulator</p><h1 class="text-4xl font-medium tracking-tight mt-3">BOLA, in your browser</h1>
+ <p class="text-neutral-600 mt-3 max-w-2xl">Export your library first. Keys: arrows, Enter (zoom), PgUp/PgDn, T (transcribe), B (bookmark), Esc (home), +/− (zoom).</p>
+ <div class="mt-6 flex items-center gap-3"><span class="lbl">Grid size</span><input id="sc" type="number" min="8" max="256" value="100" class="!w-24" aria-label="Columns"><span>×</span><input id="sr" type="number" min="8" max="256" value="100" class="!w-24" aria-label="Rows"></div>
+ <div class="mt-5 rounded-[28px] bg-[#f1f1f1] border border-neutral-300 p-5 grid gap-5 lg:grid-cols-[3fr_1fr]">
+  <div class="bg-[#e4e4e4] rounded-2xl p-4 flex items-center justify-center"><canvas id="pins" style="width:100%;height:auto;max-height:78vh;object-fit:contain" role="img" aria-label="Raised pin output"></canvas></div>
+  <div class="flex flex-col gap-4">
+   <div class="flex justify-between items-center"><span class="dot text-xl">BOLA<span style="color:var(--o)">.</span></span><div class="flex items-center gap-2 text-sm"><button class="btn pad" data-k="zo" aria-label="Zoom out">−</button><button class="btn pad" data-k="zi" aria-label="Zoom in">+</button></div></div>
+   <canvas id="oled" width="640" height="260" class="w-full rounded-xl" role="img" aria-label="BOLA mini OLED screen"></canvas>
+   <p id="simst" class="text-sm text-neutral-600" aria-live="polite"></p>
+   <div class="grid grid-cols-3 gap-2 w-fit mx-auto mt-2">
+    <span></span><button class="btn pad" data-k="u" aria-label="Up">↑</button><span></span>
+    <button class="btn pad" data-k="l" aria-label="Left">←</button><button class="btn pad pri" data-k="z" aria-label="Enter">●</button><button class="btn pad" data-k="r" aria-label="Right">→</button>
+    <span></span><button class="btn pad" data-k="d" aria-label="Down">↓</button><span></span></div>
+   <div class="grid grid-cols-3 gap-2 text-xs mt-2"><button class="btn !px-2" data-k="pu">Pg Up</button><button class="btn !px-2" data-k="t">Transcriber</button><button class="btn !px-2" data-k="bm">Bookmarks</button><button class="btn !px-2" data-k="pn">Pg Down</button><button class="btn !px-2" data-k="h">Home</button></div>
+  </div>
+ </div>
+</section>
+
+<section id="hlp" class="hidden">
+ <p class="lbl">Help &amp; Support</p><h1 class="text-4xl font-medium tracking-tight mt-3">Built to be heard</h1>
+ <div class="grid md:grid-cols-2 gap-6 mt-8">
+  <div class="card space-y-4"><h2 class="font-medium">Read aloud</h2>
+   <p class="text-sm text-neutral-600">Select any text, then press Alt+R or this button. With nothing selected, the current screen is read.</p>
+   <button id="rs" class="btn pri">Read selected text</button><div class="flex gap-2 flex-wrap" role="group" aria-label="Audio playback"><button class="btn" data-a="pause">Pause audio</button><button class="btn" data-a="resume">Resume</button><button class="btn" data-a="stop">Stop</button></div><p class="text-xs text-neutral-500">Alt+P pauses or resumes. A player also appears at the bottom right while audio plays.</p>
+   <div><label for="rt" class="lbl">Speech speed <span id="rv">1.0</span></label><input id="rt" type="range" min="0.6" max="1.8" step="0.1" value="1"></div>
+   <label class="flex gap-2 items-center text-sm"><input id="sp" type="checkbox" class="!w-auto"> Speak every notification</label>
+   <label class="flex gap-2 items-center text-sm"><input id="big" type="checkbox" class="!w-auto"> Large text</label>
+   <label class="flex gap-2 items-center text-sm"><input id="hc" type="checkbox" class="!w-auto"> High contrast</label></div>
+  <div class="card space-y-4"><h2 class="font-medium">Debug my BOLA</h2>
+   <p class="text-sm text-neutral-600">Checks USB, speech, PDF engine and library.</p>
+   <div class="flex gap-3"><button id="dbb" class="btn pri">Run diagnostics</button><button id="dbr" class="btn">Read results</button></div>
+   <pre id="dbo" class="text-sm whitespace-pre-wrap" role="status"></pre></div>
+  <div class="card space-y-4"><h2 class="font-medium">Manage on-device library</h2><div id="mgr" class="space-y-3 text-sm"></div></div>
+ </div>
+</section>
+<section id="adm" class="hidden"><p class="lbl">Moderation (demo)</p><h1 class="text-4xl font-medium tracking-tight mt-3">Pending reviews</h1><div id="al" class="mt-6 space-y-3"></div></section>
+</main>
+
+<footer class="border-t border-neutral-200 mt-16"><div class="max-w-6xl mx-auto px-6 py-8 flex justify-between text-sm text-neutral-500"><span class="dot text-lg text-black">BOLA<span style="color:var(--o)">.</span></span><span>Touch every story.</span></div></footer>
+
+<div id="ap" class="hidden fixed bottom-6 right-6 z-50 bg-white border border-neutral-900 p-2 flex gap-2" role="group" aria-label="Audio playback"><button class="btn" data-a="pause">Pause</button><button class="btn" data-a="resume">Resume</button><button class="btn" data-a="stop">Stop</button></div>
+<dialog id="dlg" class="w-[min(1000px,95vw)] max-h-[90vh] p-6 backdrop:bg-black/40"><div class="flex justify-between items-center mb-5"><h2 id="dt" class="text-2xl font-medium"></h2><div class="flex gap-3"><button id="pa" class="btn">▶ Play all</button><button class="btn" onclick="dlg.close()">Close</button></div></div><div id="dg" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div></dialog>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* Add your photos here, e.g. IMG['team1']='photos/team.jpg'. Keys: team1-7, prod1-4, hp-0..4-1..3 (home tiles). */
+const IMG={};
+let rate=1,port,lib=[],ex=[],cur={m:'img',pg:[],i:0};
+let cu;const speak=t=>{if(!window.speechSynthesis){$('#live').textContent='Speech not supported in this browser';return}speechSynthesis.cancel();speechSynthesis.resume();const u=new SpeechSynthesisUtterance(t);cu=u;u.rate=rate;u.onstart=()=>$('#ap').classList.remove('hidden');u.onend=u.onerror=()=>{if(cu==u)$('#ap').classList.add('hidden')};speechSynthesis.speak(u)};
+const say=m=>{$('#live').textContent=m;const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(say.t);say.t=setTimeout(()=>t.classList.add('hidden'),3500);if($('#sp').checked)speak(m)};
+const BR={};'abcdefghijklmnopqrstuvwxyz'.split('').forEach((c,i)=>BR[c]='⠁⠃⠉⠙⠑⠋⠛⠓⠊⠚⠅⠇⠍⠝⠕⠏⠟⠗⠎⠞⠥⠧⠺⠭⠽⠵'[i]);Object.assign(BR,{',':'⠂','.':'⠲','?':'⠦','!':'⠖',';':'⠆',':':'⠒',"'":'⠄','-':'⠤'});
+const br=s=>{let o='',n=0;for(const c of s){if(/\d/.test(c)){if(!n)o+='⠼';n=1;o+='⠁⠃⠉⠙⠑⠋⠛⠓⠊⠚'[+c];continue}n=0;const l=c.toLowerCase();o+=(c!=l?'⠠':'')+(BR[l]||(/\s/.test(c)?' ':''))}return o};
+const translate=async t=>t; // hook: plug a translation service here (output must be English)
+
+function toGrid(cv,t){const w=cv.width,h=cv.height,d=cv.getContext('2d').getImageData(0,0,w,h).data,g=new Uint8Array(w*h),y=new Float32Array(w*h);
+for(let i=0;i<w*h;i++)y[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];
+for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const k=j*w+i,gx=y[k-w+1]+2*y[k+1]+y[k+w+1]-y[k-w-1]-2*y[k-1]-y[k+w-1],gy=y[k+w-1]+2*y[k+w]+y[k+w+1]-y[k-w-1]-2*y[k-w]-y[k-w+1];g[k]=Math.hypot(gx,gy)>t*4?1:0}
+return{w,h,g}}
+function paint(cv,p,s){cv.width=p.w*s;cv.height=p.h*s;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#000';c.beginPath();const r=s*.45;for(let j=0;j<p.h;j++)for(let i=0;i<p.w;i++)if(p.g[j*p.w+i]){const x=(i+.5)*s,y=(j+.5)*s;c.moveTo(x+r,y);c.arc(x,y,r,0,6.2832)}c.fill()}
+function frame(raw,w,h,fit){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,w,h);const sc=fit=='h'?h/raw.height:w/raw.width,dw=raw.width*sc,dh=raw.height*sc;c.drawImage(raw,(w-dw)/2,(h-dh)/2,dw,dh);return cv}
+
+/* preloaded books */
+const C=(c,x,y,r,k='#777')=>{c.fillStyle=k;c.beginPath();c.arc(x,y,r,0,7);c.fill()},R=(c,x,y,w,h,k='#777')=>{c.fillStyle=k;c.fillRect(x,y,w,h)},T=(c,a,k='#777')=>{c.fillStyle=k;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(a[2],a[3]);c.lineTo(a[4],a[5]);c.fill()};
+const cloud=c=>{C(c,28,32,12);C(c,44,26,15);C(c,62,34,11);R(c,28,32,34,12)};
+const mk=(title,defs)=>({id:title,title,tts:1,pages:defs.map(([f,desc])=>{const cv=document.createElement('canvas');cv.width=cv.height=96;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,96,96);f(c);const p=toGrid(cv,12);p.desc=desc;p.txt=desc;return p})});
+lib=[
+mk('The Solar System',[[c=>C(c,48,48,28,'#555'),'A big circle in the middle. This is the Sun, a huge star. It gives the whole solar system light and heat.'],[c=>{C(c,10,48,14,'#555');C(c,36,48,4,'#999');C(c,50,48,6,'#666');C(c,68,48,8,'#aaa');C(c,88,48,5,'#777')},'The Sun on the left, then four planets in a row. They get bigger, then smaller, moving to the right.'],[c=>{C(c,38,56,30,'#666');C(c,80,22,9,'#aaa')},'A large circle is Earth, our home. A small circle at the top right is the Moon, which travels around Earth.']]),
+mk('The Water Cycle',[[c=>{C(c,76,18,11);R(c,0,76,96,20,'#aaa');R(c,10,80,44,12,'#444')},'A sun in the top right corner. At the bottom is the ground with a small pond. The sun warms the pond water.'],[c=>{cloud(c);[[30,54],[44,62],[58,54],[38,74],[52,76]].forEach(a=>R(c,a[0],a[1],3,9,'#444'))},'A cloud with five raindrops falling below it. Water falls from clouds as rain.']]),
+mk('Life of a Plant',[[c=>{R(c,0,70,96,26,'#aaa');C(c,48,80,7,'#333')},'A flat ground at the bottom. A small round seed is buried in the soil.'],[c=>{R(c,0,70,96,26,'#aaa');R(c,46,38,4,34,'#444');C(c,37,44,8);C(c,60,40,8)},'A thin stem rises from the ground with two round leaves, one on each side.'],[c=>{R(c,0,76,96,20,'#aaa');R(c,45,36,5,42,'#444');[[48,14],[33,28],[63,28],[48,42]].forEach(a=>C(c,a[0],a[1],9,'#bbb'));C(c,48,28,7,'#444')},'A tall flower. Four petals surround a round center on top of a long stem.']]),
+mk('Shapes Around Us',[[c=>C(c,48,48,30),'A circle. It is perfectly round, like a ball or a wheel.'],[c=>R(c,20,20,56,56),'A square. It has four equal sides and four corners, like a window.'],[c=>T(c,[48,12,12,84,84,84]),'A triangle. It has three sides and three corners, like a slice of pizza.']]),
+mk('My Home',[[c=>{R(c,18,44,60,44,'#aaa');T(c,[10,46,48,12,86,46],'#555');R(c,42,62,14,26,'#333');R(c,24,54,12,12,'#fff')},'A house. A triangle roof sits on a square body. There is a door in the middle and a small window on the left.']])];
+
+/* navigation */
+function show(t,h){$$('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=t));$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==(h===undefined?t:h)));if(t=='sim')simDraw();if(t=='adm')rAdm();scrollTo(0,0);reveal()}
+$$('.tab').forEach(b=>b.onclick=()=>show(b.dataset.t));
+
+/* library */
+function renderLib(){$('#grid').innerHTML='';lib.forEach(b=>{const e=document.createElement('article');e.className='card';const cv=document.createElement('canvas');cv.className='px w-full max-w-[160px]';paint(cv,b.pages[0],2);e.append(cv);
+const h=document.createElement('div');h.innerHTML=`<h3 class="font-medium text-lg mt-4">${b.title.replace(/</g,'&lt;')}</h3><p class="text-sm text-neutral-500">${b.pages.length} page${b.pages.length>1?'s':''}${b.tts?' · audio':''}</p>`;e.append(h);
+const r=document.createElement('div');r.className='flex gap-2 mt-4 flex-wrap';
+[['Preview',()=>prev(b)],...(b.tts?[['▶ Audio',()=>speak(b.pages.map(p=>p.desc||p.txt).join('. '))]]:[]),['Delete',()=>{lib=lib.filter(x=>x!=b);ex=ex.filter(x=>x!=b);renderLib();renderMgr();say(b.title+' deleted')}]].forEach(([n,f])=>{const x=document.createElement('button');x.className='btn';x.textContent=n;x.setAttribute('aria-label',n.replace('▶ ','Play ')+' '+b.title);x.onclick=f;r.append(x)});e.append(r);$('#grid').append(e)});renderMgr()}
+function prev(b){$('#dt').textContent=b.title;$('#dg').innerHTML='';b.pages.forEach((p,i)=>{const e=document.createElement('div');e.className='card';const cv=document.createElement('canvas');cv.className='px w-full';paint(cv,p,4);const t=document.createElement('p');t.className='text-sm mt-3';t.textContent=`Page ${i+1}. ${p.desc||p.txt.slice(0,160)}`;const bz=document.createElement('p');bz.className='text-lg mt-2 break-words';bz.setAttribute('aria-hidden','true');bz.textContent=br((p.desc||p.txt).slice(0,60));e.append(cv,t,bz);if(b.tts){const bt=document.createElement('button');bt.className='btn mt-3';bt.textContent='▶ Play audio';bt.setAttribute('aria-label','Play audio for page '+(i+1));bt.onclick=()=>speak(p.desc||p.txt);e.append(bt)}$('#dg').append(e)});$('#pa').style.display=b.tts?'':'none';$('#pa').onclick=()=>speak(b.pages.map(p=>p.desc||p.txt).join('. '));$('#dlg').showModal()}
+
+/* create */
+const lay=()=>[Math.max(8,Math.min(256,+$('#cols').value||100)),Math.max(8,Math.min(256,+$('#rows').value||100))];
+function setMode(m){cur={m,pg:[],i:0};$('#fi').value='';$('#fi').accept=m=='pdf'?'application/pdf':'image/*';$('#fi').multiple=m=='img';$('#fil').textContent=m=='pdf'?'PDF file':'Image files';$('#more').classList.toggle('hidden',m!='img');$('#pbeta').classList.toggle('hidden',m!='pdf');$('#lim').classList.add('hidden');$('#st').textContent='';$('#mpdf').classList.toggle('pri',m=='pdf');$('#mimg').classList.toggle('pri',m=='img');drawCur()}
+function regrid(){const[w,h]=lay(),t=+$('#thr').value;cur.pg.forEach(p=>Object.assign(p,toGrid(frame(p.raw,w,h,cur.m=='pdf'?'h':'w'),t)));drawCur()}
+function drawCur(){const pv=$('#pv');pv.innerHTML='';if(!cur.pg.length){pv.textContent='Preview appears here.';return}const tts=$('#tts').checked;
+if(cur.m=='pdf'){const p=cur.pg[cur.i],n=cur.pg.length;pv.innerHTML=`<div class="flex items-center gap-3 mb-4"><button class="btn" id="pp">←</button><span class="text-sm">Page ${cur.i+1} of ${n}</span><button class="btn" id="pn">→</button><button class="btn ml-auto" id="pd">Delete this page</button></div><div class="flex gap-6 flex-wrap"><canvas id="pc" class="px" style="height:440px;width:auto"></canvas><div class="flex-1 min-w-[220px] text-sm"><p class="lbl mb-2">Braille preview</p><p class="text-xl break-words" aria-hidden="true">${br(p.txt.slice(0,240))||'—'}</p>${tts?`<p class="lbl mt-5 mb-2">Audio text (English)</p><p>${(p.txt.slice(0,400)||'No text found').replace(/</g,'&lt;')}</p>`:''}</div></div>`;paint($('#pc'),p,4);$('#pc').style.height='440px';$('#pc').style.width='auto';$('#pp').onclick=()=>{cur.i=Math.max(0,cur.i-1);drawCur()};$('#pn').onclick=()=>{cur.i=Math.min(n-1,cur.i+1);drawCur()};$('#pd').onclick=()=>delPg(cur.i)}
+else{pv.className='grid sm:grid-cols-2 gap-5';cur.pg.forEach((p,i)=>{const e=document.createElement('div');e.className='card';const cv=document.createElement('canvas');cv.className='px w-full';paint(cv,p,4);e.append(cv);const l=document.createElement('p');l.className='lbl mt-3';l.textContent='Page '+(i+1);e.append(l);const dx=document.createElement('button');dx.className='btn mt-3 mb-3';dx.textContent='Delete page';dx.setAttribute('aria-label','Delete page '+(i+1));dx.onclick=()=>delPg(i);e.append(dx);if(tts){const ta=document.createElement('textarea');ta.rows=3;ta.placeholder='Describe this image for audio';ta.value=p.desc;ta.setAttribute('aria-label','Image description for page '+(i+1));ta.oninput=()=>p.desc=ta.value;e.append(ta)}pv.append(e)});return}pv.className='min-h-[300px] border border-dashed border-neutral-300 p-5 text-neutral-500 text-sm'}
+function delPg(i){cur.pg.splice(i,1);cur.i=Math.max(0,Math.min(cur.i,cur.pg.length-1));$('#st').textContent=cur.pg.length+' page(s)';say('Page '+(i+1)+' deleted');drawCur()}
+async function loadPdf(f){if(!window.pdfjsLib)return say('PDF engine not loaded. Check internet connection.');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+try{const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,n=d.numPages,m=Math.min(n,50);$('#lim').classList.toggle('hidden',n<=50);cur.pg=[];
+for(let i=1;i<=m;i++){const pg=await d.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:700/v0.height}),cv=document.createElement('canvas');cv.width=v.width;cv.height=v.height;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:c,viewport:v}).promise;const tx=(await pg.getTextContent()).items.map(x=>x.str).join(' ');cur.pg.push({raw:cv,txt:await translate(tx),desc:''});$('#st').textContent=`Processing page ${i} of ${m}…`}
+$('#st').textContent=n+' pages'+(n>50?' — limit reached, first 50 kept':'');if(!$('#ttl').value)$('#ttl').value=f.name.replace(/\.pdf$/i,'');cur.i=0;regrid()}catch(e){say('Could not read this PDF')}}
+function addImgs(files){[...files].forEach(f=>{const im=new Image();im.onload=()=>{cur.pg.push({raw:im,txt:'',desc:''});regrid();$('#st').textContent=cur.pg.length+' page(s)'};im.src=URL.createObjectURL(f)})}
+$('#fi').onchange=e=>{if(!e.target.files.length)return;cur.m=='pdf'?loadPdf(e.target.files[0]):addImgs(e.target.files)};
+$('#more').onclick=()=>{$('#fi').value='';$('#fi').click()};
+$('#thr').oninput=e=>{$('#tv').textContent=e.target.value;regrid()};$('#cols').onchange=$('#rows').onchange=regrid;$('#tts').onchange=drawCur;
+$('#mpdf').onclick=()=>{setMode('pdf');say('PDF to Braille is in beta')};$('#mimg').onclick=()=>setMode('img');$('#upb').onclick=()=>{setMode('img');show('cre');say('Book upload is in beta. Add one image per page.')};
+$('#addb').onclick=()=>{if(!cur.pg.length)return say('Add a file first');const tts=$('#tts').checked;if(tts&&cur.m=='img'&&cur.pg.some(p=>!p.desc.trim()))return say('Please describe every image, or turn audio off');
+const b={id:Date.now(),title:$('#ttl').value||'Untitled book',tts,pages:cur.pg.map(p=>({w:p.w,h:p.h,g:p.g,txt:p.txt,desc:p.desc||p.txt}))};lib.push(b);renderLib();setMode(cur.m);$('#ttl').value='';show('lib');say(b.title+' added to your library')};
+
+/* scroll reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);if(e.target.dataset.n)cnt(e.target)}}),{threshold:.1});
+const reveal=()=>$$('.rv:not(.in)').forEach(e=>io.observe(e));
+function cnt(e){const n=+e.dataset.n,d=+(e.dataset.d||0),t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1400);e.textContent=(n*(1-Math.pow(1-k,3))).toFixed(d)+(e.dataset.s||'');if(k<1)requestAnimationFrame(f)})(t0)}
+const ph=(k,l)=>IMG[k]?`<img src="${IMG[k]}" alt="${l}">`:`<div class="pi">${l}</div>`;
+$$('[data-ph]').forEach(e=>e.innerHTML=ph(e.dataset.ph,e.dataset.label));
+/* home */
+const sv=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}},sw=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const Q=[['Teacher, school for the blind','My students can finally feel a diagram, not just hear it described.'],['Parent','One device instead of a shelf of heavy embossed books. That changes everything.'],['Student','The audio description helps me understand what the shapes mean.'],['Special educator','Swapping a digit module takes seconds. No workshop needed.'],['Volunteer','The yellow overlay made the page so much easier for my cousin.'],['Librarian','New books arrive in minutes, not months.'],...sv('bola_ok')];
+function rFb(){const r=$('#ring');r.innerHTML='';const n=Q.length,R=150/Math.tan(Math.PI/n);Q.forEach(([a,t],i)=>{const e=document.createElement('figure');e.className='rc card';e.style.transform=`rotateY(${i*360/n}deg) translateZ(${R}px)`;e.innerHTML=`<blockquote class="text-sm">“${t.replace(/</g,'&lt;')}”</blockquote><figcaption class="lbl mt-4">${a.replace(/</g,'&lt;')}</figcaption>`;r.append(e)})}
+$('#ff').onsubmit=e=>{e.preventDefault();const p=sv('bola_pending');p.push([$('#fn').value||'Anonymous',$('#ft').value]);sw('bola_pending',p);$('#ff').reset();$('#fm').textContent='Thank you. Your review will appear on the site once it has been approved.';say('Review submitted for approval')};
+function rAdm(){const l=$('#al'),p=sv('bola_pending');l.innerHTML=p.length?'':'<p class="text-neutral-500">No pending reviews.</p>';p.forEach((r,i)=>{const e=document.createElement('div');e.className='card';e.innerHTML=`<p>“${r[1].replace(/</g,'&lt;')}”</p><p class="lbl mt-2">${r[0].replace(/</g,'&lt;')}</p>`;[['Approve',1],['Reject',0]].forEach(([t,ok])=>{const b=document.createElement('button');b.className='btn mt-3 mr-2';b.textContent=t;b.onclick=()=>{const q=sv('bola_pending');q.splice(i,1);sw('bola_pending',q);if(ok){const a=sv('bola_ok');a.push(r);sw('bola_ok',a);Q.push(r);rFb()}rAdm()};e.append(b)});l.append(e)})}
+(function(){const c=$('#hp'),h=$('#hero'),x=c.getContext('2d'),G=22,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;let mx=-999,my=-999,W=0,H=0;h.onmousemove=e=>{const r=h.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top};h.onmouseleave=()=>{mx=my=-999};
+(function f(t){if(!$('#home').classList.contains('hidden')){t=rm?0:t;const d=devicePixelRatio||1,w=h.clientWidth,hh=h.clientHeight;if(w!=W||hh!=H){W=w;H=hh;c.width=w*d;c.height=hh*d}x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,hh);const C=Math.ceil(w/G),R=Math.ceil(hh/G);
+for(let j=0;j<R;j++)for(let i=0;i<C;i++){const px=i*G+G/2,py=j*G+G/2;let v=.5+.5*Math.sin(i*.28+t/700)*Math.cos(j*.55-t/900);v+=Math.max(0,1-Math.hypot(px-mx,py-my)/170);x.fillStyle=v>1.15?'rgba(217,119,87,.8)':v>.75?'#c9c9c9':'#ebebeb';x.beginPath();x.arc(px,py,2+Math.min(v,1.7)*3.2,0,6.2832);x.fill()}}requestAnimationFrame(f)})(0)})();
+rFb();reveal();
+
+/* device */
+const setC=on=>{$('#dot').className='inline-block w-2.5 h-2.5 rounded-full '+(on?'bg-green-500':'bg-neutral-300');$('#cs').textContent=on?'BOLA connected':'BOLA not connected';$('#cb').textContent=on?'Disconnect':'Connect BOLA'};
+$('#cb').onclick=async()=>{if(port){try{await port.close()}catch(e){}port=null;setC(0);return}if(!navigator.serial)return say('Web Serial needs Chrome or Edge on desktop.');try{port=await navigator.serial.requestPort();await port.open({baudRate:115200});setC(1);say('BOLA connected')}catch(e){port=null;say('Connection cancelled')}};
+if(navigator.serial)navigator.serial.addEventListener('disconnect',()=>{port=null;setC(0)});
+const hex=p=>{let s='';for(let i=0;i<p.g.length;i+=4)s+=(((p.g[i]|0)<<3)|((p.g[i+1]|0)<<2)|((p.g[i+2]|0)<<1)|(p.g[i+3]|0)).toString(16);return s};
+async function send(){const w=port.writable.getWriter(),e=new TextEncoder();try{await w.write(e.encode('BOLA1\n'));for(const b of lib){await w.write(e.encode(`B|${b.title}|${b.pages.length}\n`));for(const p of b.pages)await w.write(e.encode(`P|${p.w}|${p.h}|${hex(p)}\n`))}await w.write(e.encode('END\n'))}finally{w.releaseLock()}}
+async function exportAll(){if(!lib.length)return say('Your library is empty');if(port){try{await send()}catch(e){return say('Export failed. Run diagnostics in Help.')}}ex=[...lib];renderMgr();simDraw();say(`${ex.length} books exported`+(port?' to BOLA':' to the simulator. Connect a device to export over USB'))}
+$('#exp').onclick=exportAll;
+function renderMgr(){const m=$('#mgr');m.innerHTML='';if(!lib.length)m.textContent='No books in library.';lib.forEach(b=>{const on=ex.includes(b),r=document.createElement('div');r.className='flex justify-between items-center gap-2 border-b border-neutral-100 pb-2';r.innerHTML=`<span>${b.title.replace(/</g,'&lt;')}<br><span class="text-neutral-500">${on?'On device':'Not on device'}</span></span>`;const x=document.createElement('button');x.className='btn';x.textContent=on?'Remove from device':'Add to device';x.setAttribute('aria-label',x.textContent+': '+b.title);x.onclick=()=>{ex=on?ex.filter(e=>e!=b):[...ex,b];renderMgr();simDraw();say(b.title+(on?' removed from device':' added to device'))};r.append(x);m.append(r)})}
+
+/* simulator */
+const S={m:'menu',s:0,b:null,p:0,z:1,x:0,y:0,L:[100,100]},bms=[],isBm=()=>bms.some(b=>b.b==S.b&&b.p==S.p);
+const mi=()=>[{title:'Bookmarks',tts:1,vb:1,pages:bms.map(b=>({...b.b.pages[b.p]}))},...ex];
+function simDraw(){
+const[W,H]=S.L,cs=Math.max(4,Math.floor(1000/W)),pc=$('#pins');pc.width=W*cs;pc.height=H*cs;const c=pc.getContext('2d');c.fillStyle='#e4e4e4';c.fillRect(0,0,W*cs,H*cs);
+const it=mi(),rd=S.m=='read',n=it.length;S.s=Math.max(0,Math.min(S.s,n-1));const lit=new Uint8Array(W*H);
+if(rd){const p=S.b.pages[S.p],sc=S.z*Math.min(W/p.w,H/p.h),iw=p.w*sc,ih=p.h*sc;S.x=Math.max(0,Math.min(S.x,iw-W));S.y=Math.max(0,Math.min(S.y,ih-H));const ox=iw<W?(W-iw)/2:0,oy=ih<H?(H-ih)/2:0;
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const sx=Math.floor((x+S.x-ox)/sc),sy=Math.floor((y+S.y-oy)/sc);if(sx>=0&&sx<p.w&&sy>=0&&sy<p.h&&p.g[sy*p.w+sx])lit[y*W+x]=1}}
+else{/* Braille menu: every Braille dot is exactly one pin. Cell = 2x3 pins, 1 pin gap between cells. */
+const maxc=Math.max(4,Math.floor((W+1)/3)),rows=Math.max(1,Math.min(n,Math.floor((H-3)/5)+1)),st=Math.max(0,Math.min(S.s-Math.floor(rows/2),n-rows)),pitch=rows>1?Math.max(5,Math.min(10,Math.floor((H-3)/(rows-1)))):5,top=Math.max(0,Math.floor((H-((rows-1)*pitch+3))/2));
+it.slice(st,st+rows).forEach((k,r)=>{const sel=st+r==S.s,t=br((k.title+(k.vb?' '+k.pages.length:'')).slice(0,40)).slice(0,maxc-3),L=(sel?'⠸⠿ ':'')+t,x0=Math.floor((W-(L.length*3-1))/2);
+[...L].forEach((ch,i)=>{const m=ch.codePointAt(0)-0x2800;if(m>0&&m<256)for(let k2=0;k2<6;k2++)if(m>>k2&1){const px=x0+i*3+(k2<3?0:1),py=top+r*pitch+(k2%3);if(px>=0&&px<W&&py>=0&&py<H)lit[py*W+px]=1}})})}
+[0,1].forEach(v=>{c.fillStyle=v?'#111':'#cfcfcf';c.beginPath();for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(lit[y*W+x]==v){const cx=(x+.5)*cs,cy=(y+.5)*cs,r=cs*(v?.46:.36);c.moveTo(cx+r,cy);c.arc(cx,cy,r,0,6.2832)}c.fill()});
+/* OLED: all English */
+const o=$('#oled'),q=o.getContext('2d'),OW=o.width,OH=o.height;q.fillStyle='#0a0a0a';q.fillRect(0,0,OW,OH);q.textBaseline='middle';q.textAlign='left';q.fillStyle='#fff';q.strokeStyle='#fff';q.lineWidth=3;
+q.strokeRect(OW-76,16,44,20);q.fillRect(OW-72,20,30,12);q.fillRect(OW-30,22,5,8);q.font='700 24px Doto,monospace';q.fillText('BOLA.',24,28);q.fillRect(24,52,OW-48,2);
+if(!rd){const rows=Math.min(n,4),st=Math.max(0,Math.min(S.s-Math.floor(rows/2),n-rows)),pitch=Math.min(52,(OH-80)/rows),cy0=(54+OH)/2-(rows-1)*pitch/2;q.textAlign='center';q.font='700 28px Doto,monospace';
+it.slice(st,st+rows).forEach((k,i)=>{q.fillStyle=st+i==S.s?'#fff':'#777';q.fillText((st+i==S.s?'> ':'')+(k.title+(k.vb?' ('+k.pages.length+')':'')).slice(0,22),OW/2,cy0+i*pitch)});
+$('#simst').textContent='Menu · '+it[S.s].title+(it[S.s].vb?` (${it[S.s].pages.length} bookmarked pages)`:'')}
+else{q.font='700 30px Doto,monospace';q.fillText(S.b.title.slice(0,24),24,100);q.font='500 24px sans-serif';q.fillText(`Page ${S.p+1} of ${S.b.pages.length}`,24,148);q.fillText(`Zoom ${S.z}×${isBm()?'   ★ Bookmarked':''}`,24,188);q.fillStyle='#999';q.font='500 18px sans-serif';q.fillText(S.b.tts?'Audio: press Transcriber':'No audio',24,228);
+$('#simst').textContent=`${S.b.title} · page ${S.p+1} of ${S.b.pages.length} · zoom ${S.z}×${isBm()?' · bookmarked':''}`}}
+function act(k){const it=mi(),n=it.length;
+if(S.m=='menu'){if(k=='u'||k=='pu')S.s=Math.max(0,S.s-1);if(k=='d'||k=='pn')S.s=Math.min(n-1,S.s+1);if(k=='t')speak(it[S.s].title);
+if(k=='z'||k=='bm'){const b=k=='bm'?it[0]:it[S.s];if(!b.pages.length){say('No bookmarks yet. Press B while reading a page.');speak('No bookmarks yet')}else{S.b=b;S.m='read';S.p=0;S.z=1;S.x=S.y=0}}}
+else{const pg=S.b.pages,pan=6;
+if(k=='h')S.m='menu';else if(k=='z'){S.z=S.z%3+1;S.x=S.y=0}else if(k=='zi'){S.z=Math.min(4,S.z+1);S.x=S.y=0}else if(k=='zo'){S.z=Math.max(1,S.z-1);S.x=S.y=0}
+else if(k=='t'){const p=pg[S.p];S.b.tts?speak(p.desc||p.txt):say('No audio for this book')}
+else if(k=='bm'){if(S.b.vb)say('Open the original book to change bookmarks');else{const i=bms.findIndex(b=>b.b==S.b&&b.p==S.p);i<0?bms.push({b:S.b,p:S.p}):bms.splice(i,1);say(i<0?'Bookmark added':'Bookmark removed')}}
+else if(k=='pu'||k=='pn'){const np=S.p+(k=='pn'?1:-1);if(np<0||np>=pg.length){say('End of the book');speak('End of the book. Press Home to return to the menu.')}else{S.p=np;S.x=S.y=0}}
+else{S.x+=k=='r'?pan:k=='l'?-pan:0;S.y+=k=='d'?pan:k=='u'?-pan:0}}simDraw()}
+$$('[data-k]').forEach(b=>b.onclick=()=>act(b.dataset.k));
+$('#sc').onchange=$('#sr').onchange=()=>{const f=v=>Math.max(8,Math.min(256,+v||100));S.L=[f($('#sc').value),f($('#sr').value)];S.x=S.y=0;simDraw()};
+addEventListener('keydown',e=>{if(e.altKey&&e.key.toLowerCase()=='r'){readSel();return}if($('#sim').classList.contains('hidden')||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const m={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',Enter:'z',Escape:'h',t:'t',PageUp:'pu',PageDown:'pn',b:'bm','+':'zi','-':'zo'}[e.key];if(m){e.preventDefault();act(m)}});
+
+/* help */
+function readSel(){const t=getSelection().toString().trim()||$('main>section:not(.hidden)').innerText;speak(t)}
+$('#rs').onmousedown=e=>e.preventDefault();$('#rs').onclick=readSel;$$('[data-a]').forEach(b=>b.onclick=()=>{const q=window.speechSynthesis;if(!q)return;const a=b.dataset.a;a=='pause'?q.pause():a=='resume'?q.resume():(q.cancel(),$('#ap').classList.add('hidden'))});addEventListener('keydown',e=>{if(e.altKey&&e.key.toLowerCase()=='p'&&window.speechSynthesis){speechSynthesis.paused?speechSynthesis.resume():speechSynthesis.pause()}});
+$('#rt').oninput=e=>{rate=+e.target.value;$('#rv').textContent=rate.toFixed(1)};
+$('#big').onchange=e=>document.body.classList.toggle('big',e.target.checked);$('#hc').onchange=e=>document.body.classList.toggle('hc',e.target.checked);
+function dbg(){const r=['Web Serial: '+(navigator.serial?'supported':'not supported, use Chrome or Edge'),'Device: '+(port?'connected':'not connected'),'Speech: '+(window.speechSynthesis?speechSynthesis.getVoices().length+' voices':'unavailable'),`Library: ${lib.length} books, ${lib.reduce((a,b)=>a+b.pages.length,0)} pages`,'On device: '+ex.length+' books','PDF engine: '+(window.pdfjsLib?'ready':'not loaded, check internet')];$('#dbo').textContent=r.join('\n');return r}
+$('#dbb').onclick=()=>{dbg();say('Diagnostics complete')};$('#dbr').onclick=()=>speak(dbg().join('. '));
+
+setMode('img');renderLib();show(location.hash=='#admin'?'adm':'home');simDraw();if(document.fonts)document.fonts.ready.then(simDraw);
+</script></body></html>
